@@ -95,6 +95,7 @@
   .points li::before { content: "✓"; width: 28px; height: 28px; border-radius: 50%; background: #DCFCE7; color: var(--green); font-weight: 800; display: grid; place-items: center; font-size: 14px; }
   .points b { display: block; }
   .points span { color: var(--ink-2); }
+  .points code { font-size: 13px; background: #F1F5F9; padding: 1px 5px; border-radius: 4px; word-break: break-all; }
 
   /* 확장 */
   .uses { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
@@ -128,6 +129,7 @@
       <a href="#detect">탐지 항목</a>
       <a href="#uses">업무 확장</a>
       <a href="#install">설치</a>
+      <a href="https://github.com/adamamaa/privacy-masker" target="_blank" rel="noopener">GitHub</a>
     </div>
   </div>
 </nav>
@@ -139,8 +141,8 @@
       <h1>캡처 속 개인정보,<br>붙여넣으면 알아서 가립니다</h1>
       <p class="lead">이름·전화번호·계좌번호·주소를 자동으로 찾아 색 박스로 표시하고, 고른 것만 한 번에 가립니다. 생성형 AI에 질문할 때도, 단톡방에 올릴 때도 안심하고 공유하세요.</p>
       <div class="btns">
-        <a class="btn primary" href="#install">설치 방법 보기</a>
-        <a class="btn" href="#how">어떻게 쓰나요?</a>
+        <a class="btn primary" href="https://github.com/adamamaa/privacy-masker/archive/refs/heads/main.zip">무료 다운로드 (ZIP)</a>
+        <a class="btn" href="https://github.com/adamamaa/privacy-masker" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg> GitHub에서 보기</a>
       </div>
     </div>
 
@@ -247,13 +249,22 @@
       <p class="eyebrow">Get started</p>
       <h2>설치는 더블클릭 두 번</h2>
       <p class="sub" style="margin-bottom:20px">Windows 10·11 노트북과 Python 3.10 이상이 필요합니다. 그래픽카드는 필요 없습니다.</p>
+      <div class="btns" style="margin-bottom:28px">
+        <a class="btn primary" href="https://github.com/adamamaa/privacy-masker/archive/refs/heads/main.zip">ZIP 다운로드</a>
+        <a class="btn" href="https://github.com/adamamaa/privacy-masker" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg> GitHub 저장소</a>
+      </div>
       <ul class="points">
+        <li><div><b>내려받아 압축 풀기</b><span>위 버튼으로 ZIP을 받아 문서 폴더 등에 풀어주세요. Git을 쓴다면 <code>git clone https://github.com/adamamaa/privacy-masker.git</code></span></div></li>
         <li><div><b>setup.bat 실행</b><span>가상환경을 만들고 필요한 패키지를 설치한 뒤, 한국어 글자 인식이 되는지 점검합니다.</span></div></li>
         <li><div><b>run.bat 실행</b><span>브라우저에 도구 화면이 열립니다. 캡처를 붙여넣으면 바로 분석합니다.</span></div></li>
       </ul>
     </div>
     <div>
-      <pre><span class="c"># 1. 처음 한 번</span>
+      <pre><span class="c"># 0. 내려받기 (Git 사용 시)</span>
+git clone https://github.com/adamamaa/privacy-masker.git
+cd privacy-masker
+
+<span class="c"># 1. 처음 한 번</span>
 setup.bat
 
 <span class="c"># 2. 쓸 때마다</span>
@@ -270,7 +281,7 @@ Add-WindowsCapability -Online `
 
 <footer>
   <div class="wrap">
-    <span>캡처 개인정보 가리기 · Windows 로컬 도구</span>
+    <span>캡처 개인정보 가리기 · Windows 로컬 도구 · <a href="https://github.com/adamamaa/privacy-masker" target="_blank" rel="noopener">GitHub</a></span>
     <span>이미지는 업로드되지 않으며, 이 페이지는 소개용입니다.</span>
   </div>
 </footer>
