@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>캡처 개인정보 가리기 — 캡처 속 개인정보를 자동으로 찾아 한 번에</title>
+<meta name="description" content="캡처 이미지 속 이름·전화번호·계좌번호를 자동으로 찾아 한 번에 가리는 Windows 로컬 도구. 이미지는 내 컴퓨터 밖으로 나가지 않습니다.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%231E293B'/><rect x='7' y='13' width='18' height='6' rx='1.5' fill='%23fff'/></svg>">
+<style>
+  :root {
+    --ink: #0F172A; --ink-2: #334155; --muted: #64748B; --line: #E2E8F0;
+    --bg: #F8FAFC; --card: #fff; --navy: #1E293B; --accent: #E11D48;
+    --blue: #2563EB; --green: #16A34A; --purple: #7C3AED; --amber: #F59E0B; --teal: #0891B2;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; color: var(--ink); background: var(--bg);
+    font-family: "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;
+    font-size: 16px; line-height: 1.65; word-break: keep-all;
+  }
+  a { color: inherit; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  section { padding: 88px 0; }
+  .eyebrow { font-size: 13px; font-weight: 700; letter-spacing: .08em; color: var(--accent); text-transform: uppercase; margin: 0 0 12px; }
+  h1 { font-size: clamp(32px, 5vw, 52px); line-height: 1.2; margin: 0 0 20px; letter-spacing: -0.02em; }
+  h2 { font-size: clamp(26px, 3.4vw, 36px); line-height: 1.3; margin: 0 0 16px; letter-spacing: -0.01em; }
+  h3 { font-size: 18px; margin: 0 0 8px; }
+  .lead { font-size: 18px; color: var(--ink-2); max-width: 620px; margin: 0 0 32px; }
+  .sub { color: var(--muted); max-width: 640px; margin: 0 0 40px; }
+
+  /* 상단 */
+  nav { position: sticky; top: 0; z-index: 10; background: rgba(248,250,252,.9); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  nav .wrap { display: flex; align-items: center; height: 60px; gap: 24px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; text-decoration: none; }
+  .brand i { width: 26px; height: 26px; border-radius: 6px; background: var(--navy); position: relative; }
+  .brand i::after { content: ""; position: absolute; left: 5px; right: 5px; top: 10px; height: 6px; background: #fff; border-radius: 1px; }
+  nav .links { margin-left: auto; display: flex; gap: 22px; font-size: 14px; color: var(--ink-2); }
+  nav .links a { text-decoration: none; }
+  nav .links a:hover { color: var(--ink); }
+
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 13px 22px; border-radius: 10px; font-weight: 700; text-decoration: none; border: 1px solid var(--line); background: #fff; }
+  .btn.primary { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .btn.primary:hover { background: #334155; }
+  .btns { display: flex; gap: 12px; flex-wrap: wrap; }
+
+  /* 히어로 */
+  .hero { padding: 80px 0 72px; }
+  .hero .wrap { display: grid; grid-template-columns: 1.05fr 1fr; gap: 56px; align-items: center; }
+  .pill { display: inline-flex; gap: 8px; align-items: center; font-size: 13px; color: var(--ink-2); background: #fff; border: 1px solid var(--line); padding: 5px 12px; border-radius: 99px; margin-bottom: 20px; }
+  .pill b { color: var(--green); }
+
+  /* 데모 카드 */
+  .demo { background: var(--card); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 20px 50px -20px rgba(15,23,42,.25); overflow: hidden; }
+  .demo-bar { display: flex; align-items: center; gap: 6px; padding: 10px 14px; border-bottom: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+  .demo-bar > span { width: 9px; height: 9px; border-radius: 50%; background: #E2E8F0; }
+  .demo-bar em { margin-left: auto; font-style: normal; }
+  .toggle { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .toggle button { border: 0; background: #fff; font: inherit; font-size: 12px; padding: 4px 10px; cursor: pointer; color: var(--muted); }
+  .toggle button.on { background: var(--navy); color: #fff; }
+  .demo-body { padding: 22px 24px 26px; font-size: 15px; }
+  .demo-body .t { font-weight: 800; font-size: 17px; margin-bottom: 14px; }
+  .row { display: flex; gap: 14px; padding: 9px 0; border-bottom: 1px solid #F1F5F9; align-items: center; }
+  .row:last-child { border-bottom: 0; }
+  .row .k { width: 78px; color: var(--muted); flex: none; font-size: 14px; }
+  .pii { position: relative; padding: 1px 3px; border-radius: 3px; transition: background .25s, color .25s; }
+  .pii::after { content: ""; position: absolute; inset: -2px -3px; border: 2px solid var(--c); border-radius: 4px; background: color-mix(in srgb, var(--c) 18%, transparent); transition: opacity .25s; }
+  .demo.masked .pii { background: #000; color: #000; }
+  .demo.masked .pii::after { opacity: 0; }
+  .legend { display: flex; flex-wrap: wrap; gap: 10px 16px; padding: 12px 24px 16px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+  .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: 0; }
+
+  /* 문제 */
+  .problems { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 26px; }
+  .card .num { font-size: 13px; font-weight: 800; color: var(--accent); margin-bottom: 10px; }
+  .card p { margin: 0; color: var(--ink-2); }
+
+  /* 단계 */
+  .dark { background: var(--navy); color: #fff; }
+  .dark .sub, .dark .card p { color: #CBD5E1; }
+  .dark .eyebrow { color: #FDA4AF; }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; counter-reset: s; }
+  .dark .card { background: #273449; border-color: #334155; }
+  .step-n { width: 34px; height: 34px; border-radius: 50%; background: #fff; color: var(--navy); font-weight: 800; display: grid; place-items: center; margin-bottom: 16px; }
+  kbd { font-family: inherit; font-size: 13px; background: #0F172A; border: 1px solid #475569; border-bottom-width: 2px; border-radius: 5px; padding: 1px 6px; }
+
+  /* 탐지 항목 */
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; }
+  .chip { display: inline-flex; align-items: center; gap: 8px; background: #fff; border: 1px solid var(--line); border-radius: 99px; padding: 8px 14px; font-size: 14px; }
+  .chip i { width: 9px; height: 9px; border-radius: 50%; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
+  .points { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; }
+  .points li { display: grid; grid-template-columns: 28px 1fr; gap: 12px; }
+  .points li::before { content: "✓"; width: 28px; height: 28px; border-radius: 50%; background: #DCFCE7; color: var(--green); font-weight: 800; display: grid; place-items: center; font-size: 14px; }
+  .points b { display: block; }
+  .points span { color: var(--ink-2); }
+
+  /* 확장 */
+  .uses { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .uses .card h3 { display: flex; gap: 10px; align-items: center; }
+  .uses .tag { font-size: 12px; font-weight: 700; color: var(--purple); background: #EDE9FE; border-radius: 6px; padding: 2px 8px; }
+
+  /* 설치 */
+  pre { background: #0F172A; color: #E2E8F0; padding: 18px 20px; border-radius: 12px; overflow-x: auto; font-size: 14px; line-height: 1.7; margin: 0; }
+  pre .c { color: #94A3B8; }
+  .note { font-size: 14px; color: var(--muted); margin-top: 14px; }
+
+  footer { padding: 40px 0 56px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+  @media (max-width: 880px) {
+    .hero .wrap, .two { grid-template-columns: 1fr; gap: 40px; }
+    .problems, .steps, .uses { grid-template-columns: 1fr; }
+    nav .links { display: none; }
+    section { padding: 64px 0; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#"><i></i>캡처 개인정보 가리기</a>
+    <div class="links">
+      <a href="#problem">왜 필요한가</a>
+      <a href="#how">사용법</a>
+      <a href="#detect">탐지 항목</a>
+      <a href="#uses">업무 확장</a>
+      <a href="#install">설치</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <div class="pill"><b>●</b> 이미지는 내 컴퓨터 밖으로 나가지 않습니다</div>
+      <h1>캡처 속 개인정보,<br>붙여넣으면 알아서 가립니다</h1>
+      <p class="lead">이름·전화번호·계좌번호·주소를 자동으로 찾아 색 박스로 표시하고, 고른 것만 한 번에 가립니다. 생성형 AI에 질문할 때도, 단톡방에 올릴 때도 안심하고 공유하세요.</p>
+      <div class="btns">
+        <a class="btn primary" href="#install">설치 방법 보기</a>
+        <a class="btn" href="#how">어떻게 쓰나요?</a>
+      </div>
+    </div>
+
+    <div class="demo" id="demo" aria-label="탐지 예시">
+      <div class="demo-bar"><span></span><span></span><span></span>
+        <em><span class="toggle" role="group" aria-label="보기 전환"><button class="on" data-v="detect">탐지</button><button data-v="mask">가린 결과</button></span></em>
+      </div>
+      <div class="demo-body">
+        <div class="t">배송 조회</div>
+        <div class="row"><span class="k">택배사</span>CJ대한통운</div>
+        <div class="row"><span class="k">운송장</span><span class="pii" style="--c:#CA8A04">6012 3456 7890</span></div>
+        <div class="row"><span class="k">수령인</span><span class="pii" style="--c:#F59E0B">이몽룡</span></div>
+        <div class="row"><span class="k">연락처</span><span class="pii" style="--c:#2563EB">010-9876-5432</span></div>
+        <div class="row"><span class="k">주소</span><span class="pii" style="--c:#7C3AED">서울특별시 마포구 월드컵북로 396</span></div>
+        <div class="row"><span class="k">결제금액</span>25,000원</div>
+      </div>
+      <div class="legend">
+        <span><i style="background:#2563EB"></i>휴대전화</span>
+        <span><i style="background:#F59E0B"></i>이름</span>
+        <span><i style="background:#7C3AED"></i>주소</span>
+        <span><i style="background:#CA8A04"></i>송장번호</span>
+        <span>예시 데이터는 모두 가짜입니다</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section id="problem">
+  <div class="wrap">
+    <p class="eyebrow">Problem</p>
+    <h2>캡처 한 장 공유하기가 생각보다 번거롭습니다</h2>
+    <p class="sub">캡처에는 생각보다 많은 개인정보가 함께 찍힙니다. 그래서 공유하기 전에 매번 손이 갑니다.</p>
+    <div class="problems">
+      <div class="card"><div class="num">01</div><h3>AI에 넣기가 꺼려진다</h3><p>내가 올린 내용이 어디에 저장되고 어떻게 쓰이는지 알기 어렵습니다. 개인정보가 보이는 화면은 아예 AI에 넣지 못하고 손으로 처리하게 됩니다.</p></div>
+      <div class="card"><div class="num">02</div><h3>하나하나 칠하느라 오래 걸린다</h3><p>편집 앱을 열어 번호와 이름을 직접 칠해야 합니다. 한 장은 괜찮아도 열 장, 스무 장이 되면 꽤 큰 일이 됩니다.</p></div>
+      <div class="card"><div class="num">03</div><h3>놓친 한 줄이 그대로 노출된다</h3><p>사람 눈으로 하다 보면 작은 숫자 하나쯤은 놓칩니다. 그 한 줄이 그대로 유출로 이어집니다.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="how" class="dark">
+  <div class="wrap">
+    <p class="eyebrow">How it works</p>
+    <h2>붙여넣고, 확인하고, 저장하면 끝</h2>
+    <p class="sub">일일이 칠하던 작업이 세 단계로 줄어듭니다. 여러 장도 한 번에 처리합니다.</p>
+    <div class="steps">
+      <div class="card"><div class="step-n">1</div><h3>붙여넣기</h3><p><kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>로 캡처한 뒤 <kbd>Ctrl</kbd>+<kbd>V</kbd>. 파일을 끌어다 놓아도 됩니다.</p></div>
+      <div class="card"><div class="step-n">2</div><h3>확인하기</h3><p>찾아낸 개인정보가 종류별 색 박스로 표시됩니다. 박스를 눌러 가릴지 말지 고르고, 놓친 곳은 드래그로 직접 가립니다.</p></div>
+      <div class="card"><div class="step-n">3</div><h3>저장하기</h3><p>클립보드 복사, PNG 저장, 여러 장 ZIP 저장 중 고르면 됩니다. 사진 속 위치·기기 정보(메타데이터)도 함께 지웁니다.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="detect">
+  <div class="wrap two">
+    <div>
+      <p class="eyebrow">What it finds</p>
+      <h2>찾아내는 개인정보</h2>
+      <p class="sub" style="margin-bottom:28px">형식이 정해진 번호는 규칙으로 빠짐없이 찾고, 주변 글자로 정확도를 높입니다.</p>
+      <div class="chips">
+        <span class="chip"><i style="background:#DC2626"></i>주민·외국인등록번호</span>
+        <span class="chip"><i style="background:#2563EB"></i>휴대전화·일반전화</span>
+        <span class="chip"><i style="background:#16A34A"></i>계좌번호</span>
+        <span class="chip"><i style="background:#EA580C"></i>카드번호</span>
+        <span class="chip"><i style="background:#0891B2"></i>이메일</span>
+        <span class="chip"><i style="background:#7C3AED"></i>주소</span>
+        <span class="chip"><i style="background:#F59E0B"></i>이름</span>
+        <span class="chip"><i style="background:#C026D3"></i>생년월일</span>
+        <span class="chip"><i style="background:#B91C1C"></i>운전면허·여권</span>
+        <span class="chip"><i style="background:#CA8A04"></i>송장번호</span>
+        <span class="chip"><i style="background:#65A30D"></i>차량번호</span>
+        <span class="chip"><i style="background:#0D9488"></i>회원·고객번호</span>
+      </div>
+    </div>
+    <ul class="points">
+      <li><div><b>내 컴퓨터 안에서만 처리</b><span>Windows에 내장된 글자 인식 기능을 씁니다. 외부 AI 서버도, 인터넷 업로드도 없습니다.</span></div></li>
+      <li><div><b>표도 알아봅니다</b><span>엑셀 관리대장처럼 '성명', '생년월일' 머리글이 있는 표는 그 아래 칸을 모두 찾아냅니다.</span></div></li>
+      <li><div><b>"내 정보"를 등록해 두면 항상 가림</b><span>내 이름·번호·주소, 회사명 같은 단어를 등록하면 어떤 화면에서든 찾아서 가립니다.</span></div></li>
+      <li><div><b>같은 글자 한 번에 가리기</b><span>단어 하나를 입력하면 불러온 모든 이미지에서 같은 글자를 찾아 가립니다.</span></div></li>
+      <li><div><b>OCR 오인식도 보정</b><span>숫자 0을 영문 O로, 하이픈을 물결로 잘못 읽어도 바로잡아 찾습니다.</span></div></li>
+    </ul>
+  </div>
+</section>
+
+<section id="uses" style="background:#fff; border-top:1px solid var(--line); border-bottom:1px solid var(--line)">
+  <div class="wrap">
+    <p class="eyebrow">Beyond personal use</p>
+    <h2>개인정보를 다루는 업무의 안전장치로</h2>
+    <p class="sub">캡처 한 장에서 시작한 도구지만, 개인정보를 가려야 하는 업무 어디에나 쓸 수 있습니다.</p>
+    <div class="uses">
+      <div class="card"><h3><span class="tag">공공</span>민원 서류 비식별화</h3><p>공개·공유 전 민원 서류와 처리 화면의 개인정보를 빠르게 가립니다.</p></div>
+      <div class="card"><h3><span class="tag">HR</span>블라인드 채용</h3><p>입사지원서에서 이름·연락처·생년월일을 지워 평가 공정성을 지킵니다.</p></div>
+      <div class="card"><h3><span class="tag">연구</span>연구자료 보호</h3><p>설문·인터뷰 자료 캡처에서 참여자 정보를 지워 안전하게 공유합니다.</p></div>
+      <div class="card"><h3><span class="tag">보안</span>외부 공유 전 점검</h3><p>기업 내부자료를 협력사·외부에 보내기 전 개인정보가 섞였는지 확인합니다.</p></div>
+      <div class="card"><h3><span class="tag">CS</span>상담 화면 보호</h3><p>고객 상담 화면을 사내에 공유하거나 버그 리포트에 붙일 때 고객 정보를 가립니다.</p></div>
+      <div class="card"><h3><span class="tag">교육</span>매뉴얼·교육자료</h3><p>실제 업무 화면으로 매뉴얼을 만들 때 예시 화면 속 정보를 한 번에 정리합니다.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="install">
+  <div class="wrap two">
+    <div>
+      <p class="eyebrow">Get started</p>
+      <h2>설치는 더블클릭 두 번</h2>
+      <p class="sub" style="margin-bottom:20px">Windows 10·11 노트북과 Python 3.10 이상이 필요합니다. 그래픽카드는 필요 없습니다.</p>
+      <ul class="points">
+        <li><div><b>setup.bat 실행</b><span>가상환경을 만들고 필요한 패키지를 설치한 뒤, 한국어 글자 인식이 되는지 점검합니다.</span></div></li>
+        <li><div><b>run.bat 실행</b><span>브라우저에 도구 화면이 열립니다. 캡처를 붙여넣으면 바로 분석합니다.</span></div></li>
+      </ul>
+    </div>
+    <div>
+      <pre><span class="c"># 1. 처음 한 번</span>
+setup.bat
+
+<span class="c"># 2. 쓸 때마다</span>
+run.bat
+<span class="c">#   → http://127.0.0.1:8765 이 열립니다</span>
+
+<span class="c"># 한국어 OCR이 없다고 나오면 (관리자 PowerShell)</span>
+Add-WindowsCapability -Online `
+  -Name "Language.OCR~~~ko-KR~0.0.1.0"</pre>
+      <p class="note">자동 탐지는 100%가 아닙니다. 저장 전에 '결과 보기'로 한 번 확인해 주세요.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>캡처 개인정보 가리기 · Windows 로컬 도구</span>
+    <span>이미지는 업로드되지 않으며, 이 페이지는 소개용입니다.</span>
+  </div>
+</footer>
+
+<script>
+  const demo = document.getElementById("demo");
+  const btns = demo.querySelectorAll(".toggle button");
+  function setView(v) {
+    demo.classList.toggle("masked", v === "mask");
+    btns.forEach((b) => b.classList.toggle("on", b.dataset.v === v));
+  }
+  btns.forEach((b) => b.addEventListener("click", () => { setView(b.dataset.v); clearInterval(auto); }));
+  let flip = false;
+  const auto = setInterval(() => { flip = !flip; setView(flip ? "mask" : "detect"); }, 2600);
+</script>
+</body>
+</html>
