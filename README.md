@@ -3,6 +3,27 @@
 캡처 이미지 속 이름·전화번호·계좌번호 같은 개인정보를 자동으로 찾아 한 번에 가리는 Windows용 로컬 도구입니다.
 이미지는 이 컴퓨터 밖으로 나가지 않고, 외부 AI 서비스도 쓰지 않습니다. 글자 읽기(OCR)는 Windows에 내장된 기능을 씁니다.
 
+## 팀원용: 내 컴퓨터로 받기
+
+필요한 것: Windows 10·11, [Python 3.10 이상](https://www.python.org/downloads/windows/) (설치 화면에서 **Add python.exe to PATH** 체크).
+
+**방법 A — Git을 쓰는 경우**
+
+```powershell
+cd $HOME\Documents
+git clone https://github.com/adamamaa/privacy-masker.git
+cd privacy-masker
+.\setup.bat
+```
+
+**방법 B — Git이 없는 경우**
+
+1. 이 저장소 페이지에서 초록색 **Code** 버튼 → **Download ZIP**
+2. 압축을 원하는 곳(예: 문서 폴더)에 풀기
+3. 폴더 안의 `setup.bat` 더블클릭
+
+최신 버전 받기: 방법 A는 폴더에서 `git pull`, 방법 B는 ZIP을 다시 받아 덮어쓰기. (`data/settings.json` 에 저장한 내 정보는 git에 올라가지 않으니 덮어써도 남습니다.)
+
 ## 처음 한 번: 설치
 
 1. 이 폴더에서 `setup.bat` 을 더블클릭합니다.
