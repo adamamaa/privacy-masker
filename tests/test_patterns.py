@@ -4,7 +4,7 @@ from app.detect.normalize import normalize
 from app.detect.validators import is_date_like, luhn_ok
 
 
-@pytest.mark.parametrize("src", ["01O-0000-0000", "전화：010–1234ㅡ5678", "abc lI| 1l", "０１０", ""])
+@pytest.mark.parametrize("src", ["01O-0000-0000", "전화：010–0000ㅡ0000", "abc lI| 1l", "０１０", ""])
 def test_normalize_keeps_length(src):
     assert len(normalize(src)) == len(src)
 
