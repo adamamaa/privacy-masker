@@ -50,7 +50,7 @@ def main() -> int:
     font_path = Path("C:/Windows/Fonts/malgun.ttf")
     font = ImageFont.truetype(str(font_path), 32) if font_path.exists() else ImageFont.load_default()
     img = Image.new("RGB", (800, 200), "white")
-    ImageDraw.Draw(img).text((30, 70), "홍길동 010-1234-5678", fill="black", font=font)
+    ImageDraw.Draw(img).text((30, 70), "홍길동 010-0000-0000", fill="black", font=font)
 
     eng = WindowsOcrEngine()
     t = time.perf_counter()
@@ -59,8 +59,8 @@ def main() -> int:
     text = " / ".join(ln.text for ln in res.lines)
     print(f"       읽은 글자: {text}  ({ms:.0f}ms)")
     compact = text.replace(" ", "")
-    report("010-1234-5678" in compact or "01012345678" in compact.replace("-", ""),
-           "실제 OCR 테스트 (010-1234-5678 읽기)",
+    report("010-0000-0000" in compact or "01000000000" in compact.replace("-", ""),
+           "실제 OCR 테스트 (010-0000-0000 읽기)",
            "읽은 글자가 이상하면 이 출력 전체를 개발자(Claude)에게 보여주세요.")
 
     print()

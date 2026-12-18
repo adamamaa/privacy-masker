@@ -14,7 +14,7 @@ class FakeEngine:
     name = "fake"
 
     def recognize(self, image):
-        return make_ocr(["홍길동 010-1234-5678", "국민은행 123456-01-123456"])
+        return make_ocr(["홍길동 010-0000-0000", "국민은행 123456-01-123456"])
 
 
 @pytest.fixture()

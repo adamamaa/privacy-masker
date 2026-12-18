@@ -33,7 +33,7 @@ def chat() -> tuple[Image.Image, list[str]]:
     f, fs = font(40), font(30)
     bubbles = [
         (False, "홍길동", "내일 몇 시에 볼까?"),
-        (True, None, "3시 어때? 내 번호 010-2345-6789"),
+        (True, None, "3시 어때? 내 번호 010-0000-0000"),
         (False, "홍길동", "좋아. 회비는 여기로 보내줘"),
         (False, "홍길동", "국민은행 123456-01-654321"),
         (True, None, "예금주: 김철수 맞지?"),
@@ -63,9 +63,9 @@ def delivery() -> tuple[Image.Image, list[str]]:
     d.text((60, 60), "배송 조회", fill="black", font=fb)
     rows = [
         "택배사  CJ대한통운",
-        "운송장번호  6012 3456 7890",
+        "운송장번호  0000 0000 0000",
         "수령인: 이몽룡",
-        "연락처  010-9876-5432",
+        "연락처  010-0000-0000",
         "주소  서울특별시 마포구 월드컵북로 396",
         "상세주소  101동 1203호",
         "결제금액  25,000원",
@@ -88,7 +88,7 @@ def member() -> tuple[Image.Image, list[str]]:
         ("이메일", "chunhyang.sung@example.com"),
         ("생년월일", "1995.05.05"),
         ("주민등록번호", "950505-2******"),
-        ("휴대전화", "010-5555-1212"),
+        ("휴대전화", "010-0000-0000"),
         ("카드", "4111-1111-1111-1111"),
     ]
     y = 220
@@ -109,7 +109,7 @@ def long_scroll() -> tuple[Image.Image, list[str]]:
     for i in range(30):
         d.text((60, y), f"{i + 1}. {filler}", fill="#333333", font=f)
         y += 120
-    d.text((60, y), "담당자 연락처 010-3333-4444", fill="black", font=f)
+    d.text((60, y), "담당자 연락처 010-0000-0000", fill="black", font=f)
     y += 120
     d.text((60, y), "문의 메일 manager.kim@example.com", fill="black", font=f)
     return img, ["phone_mobile", "email"]

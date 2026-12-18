@@ -29,9 +29,9 @@ def row(n, mid, name, birth, sex, phone, email, addr, joined):
 
 def test_table_columns():
     ocr = cell_ocr([HEADER,
-                    row("1", "M2024-001", "홍길동", "1988.04.12", "남", "010-1234-5678",
+                    row("1", "M2024-001", "홍길동", "1988.04.12", "남", "010-0000-0000",
                         "gildong@example.com", "서울특별시 강남구 테헤란로 123", "2024-01-05"),
-                    row("2", "M2024-002", "김철수", "1992.11.23", "남", "010-2345-6789",
+                    row("2", "M2024-002", "김철수", "1992.11.23", "남", "010-0000-0000",
                         "chulsoo@example.com", "부산광역시 해운대구 해운대로 456", "2024-01-08")])
     found = detect(ocr)
     cats = [f.category for f in found]
@@ -47,7 +47,7 @@ def test_table_columns():
 
 def test_split_phone_digits():
     from tests.helpers import make_ocr
-    found = detect(make_ocr(["010-890 1-2345"]))
+    found = detect(make_ocr(["010-000 0-0000"]))
     assert any(f.category == "phone_mobile" for f in found)
 
 

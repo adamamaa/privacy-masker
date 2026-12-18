@@ -5,10 +5,10 @@ from app.schemas import MyInfoItem, Settings
 from tests.helpers import make_ocr
 
 POSITIVE = [
-    ("연락처 010-1234-5678", "phone_mobile", "high"),
-    ("010 1234 5678", "phone_mobile", "high"),
-    ("01O-1234-5678", "phone_mobile", "high"),
-    ("+82 10-1234-5678", "phone_mobile", "high"),
+    ("연락처 010-0000-0000", "phone_mobile", "high"),
+    ("010 0000 0000", "phone_mobile", "high"),
+    ("01O-0000-0000", "phone_mobile", "high"),
+    ("+82 10-0000-0000", "phone_mobile", "high"),
     ("02-123-4567", "phone_landline", "medium"),
     ("031)123-4567", "phone_landline", "medium"),
     ("900101-1234567", "rrn", "high"),
@@ -26,7 +26,7 @@ POSITIVE = [
     ("생년월일: 1990.01.01", "birth", "medium"),
     ("예금주: 홍길동", "name", "medium"),
     ("김철수님 안녕하세요", "name", "low"),
-    ("CJ대한통운 운송장 123456789012", "tracking", "medium"),
+    ("CJ대한통운 운송장 000000000000", "tracking", "medium"),
     ("접속 IP 192.168.0.1", "ip", "medium"),
 ]
 
@@ -75,9 +75,9 @@ def test_bank_keyword_on_previous_line():
 
 
 def test_my_info_dictionary():
-    s = Settings(my_info=[MyInfoItem(kind="phone", value="01012345678"),
+    s = Settings(my_info=[MyInfoItem(kind="phone", value="01000000000"),
                           MyInfoItem(kind="name", value="이몽룡")])
-    found = detect(make_ocr(["연락 010-1234-5678", "이몽룡 드림"]), s)
+    found = detect(make_ocr(["연락 010-0000-0000", "이몽룡 드림"]), s)
     cats = {f.category for f in found}
     assert "my_info" in cats
     assert sum(1 for f in found if f.category == "my_info") == 2
@@ -85,15 +85,15 @@ def test_my_info_dictionary():
 
 def test_custom_keyword_and_disabled():
     s = Settings(custom_keywords=["앤트로픽"], disabled_categories=["phone_mobile"])
-    found = detect(make_ocr(["앤트로픽 직원 010-1234-5678"]), s)
+    found = detect(make_ocr(["앤트로픽 직원 010-0000-0000"]), s)
     cats = {f.category for f in found}
     assert "custom" in cats and "phone_mobile" not in cats
 
 
 def test_preview_hides_middle():
-    f = detect(make_ocr(["010-1234-5678"]))[0]
-    assert f.preview == "010-****-**78"
-    assert "1234" not in f.preview
+    f = detect(make_ocr(["010-0000-0000"]))[0]
+    assert f.preview == "010-****-**00"
+    assert "0000" not in f.preview
 
 
 def test_same_text():
@@ -102,7 +102,7 @@ def test_same_text():
 
 
 def test_label_followed_by_another_label_is_not_name():
-    found = detect(make_ocr(["담당자 연락처 010-3333-4444"]))
+    found = detect(make_ocr(["담당자 연락처 010-0000-0000"]))
     assert not [f for f in found if f.category == "name"]
 
 

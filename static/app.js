@@ -484,7 +484,7 @@ function myInfoRow(kind = "name", value = "") {
   }
   const inp = document.createElement("input");
   inp.value = value;
-  inp.placeholder = "예: 홍길동, 010-1234-5678";
+  inp.placeholder = "예: 홍길동, 010-0000-0000";
   const warn = document.createElement("span");
   warn.className = "short";
   const upd = () => { warn.textContent = inp.value.trim().length > 0 && inp.value.trim().length <= 2 ? "짧으면 다른 글자도 가려질 수 있어요" : ""; };
