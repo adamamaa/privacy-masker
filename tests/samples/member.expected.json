@@ -1,0 +1,10 @@
+{
+  "categories": [
+    "name",
+    "email",
+    "birth",
+    "rrn",
+    "phone_mobile",
+    "card"
+  ]
+}
