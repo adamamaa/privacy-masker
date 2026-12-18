@@ -12,7 +12,7 @@ from app.detect import keywords as kw
 from app.detect.categories import PRIORITY, label_of
 from app.detect.normalize import normalize
 from app.detect.patterns import PATTERNS, SEP
-from app.detect.table import detect_table_cells
+from app.detect.table import detect_form_values, detect_table_cells
 from app.detect.validators import digits_only, is_date_like, luhn_ok
 from app.ocr.base import Box, OcrLine, OcrResult, iou, union_boxes
 from app.schemas import Finding, Settings
@@ -245,8 +245,7 @@ def detect_line_spans(orig: str, norm: str, ctx: str,
                 add("name", "medium", *back(m.start(1), m.end(1)))
     for m in _iter("name_honorific", norm):
         name = m.group(1)
-        surname_ok = name[0] in kw.SURNAMES_1 or name[:2] in kw.SURNAMES_2
-        if surname_ok and name not in kw.HONORIFIC_STOPWORDS and name[:-1] not in kw.HONORIFIC_STOPWORDS:
+        if kw.has_surname(name) and name not in kw.HONORIFIC_STOPWORDS and name[:-1] not in kw.HONORIFIC_STOPWORDS:
             add("name", "low", m.start(1), m.end(1))
 
     for m in _iter("ip", norm):
@@ -291,6 +290,25 @@ def _covered(a: Box, b: Box) -> bool:
     return iw * ih >= 0.8 * smaller
 
 
+def join_same_row(lines: list[OcrLine]) -> list[OcrLine]:
+    """OCR 이 한 문장을 같은 높이의 두 줄로 쪼갠 경우, 낱말 간격만큼 붙어 있으면 다시 잇는다."""
+    out: list[OcrLine] = []
+    for line in sorted((ln for ln in lines if ln.words), key=lambda ln: ln.box[0]):
+        x, y, _, h = line.box
+        for prev in out:
+            px, py, pw, ph = prev.box
+            small = min(h, ph)
+            overlap = min(y + h, py + ph) - max(y, py)
+            gap = x - (px + pw)
+            if overlap >= 0.6 * small and max(h, ph) <= 1.8 * small and -0.2 * small <= gap <= 0.8 * small:
+                prev.words.extend(line.words)
+                break
+        else:
+            out.append(OcrLine(list(line.words)))
+    out.sort(key=lambda ln: (ln.box[1], ln.box[0]))
+    return out
+
+
 def split_wide_gaps(lines: list[OcrLine]) -> list[OcrLine]:
     """한 줄 안에서 단어 사이가 크게 벌어지면(표의 다른 칸 등) 별도의 줄로 나눈다."""
     out: list[OcrLine] = []
@@ -311,11 +329,26 @@ def split_wide_gaps(lines: list[OcrLine]) -> list[OcrLine]:
     return out
 
 
+def _repeated_names(lines: list[OcrLine], names: set[str]) -> list[tuple[Span, Box]]:
+    """라벨 덕분에 찾은 이름이 다른 곳에 라벨 없이 또 나오면 그것도 찾는다."""
+    out: list[tuple[Span, Box]] = []
+    for name in names:
+        p = re.compile(r"(?<![가-힣])(" + r"\s?".join(name) + r")"
+                       r"(?:\s?(?:님|씨))?(?:이|가|은|는|을|를|의|과|와|도|께서|께|에게|한테)?(?![가-힣])")
+        for line in lines:
+            orig, owner = build_line(line)
+            for m in p.finditer(orig):
+                box = span_box(line, owner, m.start(1), m.end(1))
+                if box:
+                    out.append((Span("name", "medium", m.start(1), m.end(1), m.group(1)), box))
+    return out
+
+
 def detect(ocr: OcrResult, settings: Settings | None = None) -> list[Finding]:
     dictionary = build_dictionary(settings)
     disabled = set(settings.disabled_categories) if settings else set()
     raw: list[tuple[Span, Box]] = []
-    lines = split_wide_gaps(ocr.lines)
+    lines = split_wide_gaps(join_same_row(ocr.lines))
     for i, line in enumerate(lines):
         if not line.words:
             continue
@@ -330,6 +363,12 @@ def detect(ocr: OcrResult, settings: Settings | None = None) -> list[Finding]:
     # 표: 머리글(성명·생년월일·주소 …) 아래 같은 열의 값
     for cat, text, box in detect_table_cells(ocr):
         raw.append((Span(cat, "medium", 0, len(text), text, "auto"), box))
+    # 폼: 왼쪽 라벨(이름·생년월일 …) 옆에 떨어져 있는 값
+    for cat, text, box in detect_form_values(lines):
+        raw.append((Span(cat, "medium", 0, len(text), text, "auto"), box))
+
+    names = {re.sub(r"\s", "", sp.text) for sp, _ in raw if sp.category == "name" and sp.confidence == "medium"}
+    raw.extend(_repeated_names(lines, {n for n in names if re.fullmatch(r"[가-힣]{3,4}", n)}))
 
     # 이미지 전체에서 겹치는 박스 정리: 우선순위 높은 것만 남긴다
     raw.sort(key=lambda t: PRIORITY.get(t[0].category, 99))
